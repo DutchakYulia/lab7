@@ -1,0 +1,20 @@
+{
+  "name": "lab7",
+  "version": "1.0.0",
+  "description": "Laboratory work 7: migration of modular, API, UI and E2E tests to Playwright.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1"
+  }
+}

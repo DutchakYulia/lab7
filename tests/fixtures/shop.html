@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QA Shop</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        color: #17202a;
+        background: #f6f7f9;
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+
+      header,
+      .toolbar,
+      .checkout {
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      input,
+      select,
+      button {
+        min-height: 40px;
+        border: 1px solid #b8c2cc;
+        border-radius: 6px;
+        padding: 0 12px;
+        font-size: 15px;
+      }
+
+      button {
+        border-color: #1f6feb;
+        color: #fff;
+        background: #1f6feb;
+        cursor: pointer;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+
+      article {
+        border: 1px solid #d8dee4;
+        border-radius: 8px;
+        padding: 16px;
+        background: #fff;
+      }
+
+      article h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+
+      .cart {
+        padding: 16px;
+        border: 1px solid #d8dee4;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .checkout {
+        display: none;
+        padding: 16px;
+        border: 1px solid #d8dee4;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .checkout.visible {
+        display: block;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>QA Shop</h1>
+        <p>Demo store for Playwright laboratory work.</p>
+      </header>
+
+      <section class="toolbar" aria-label="Product filters">
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+        <select id="category" aria-label="Category">
+          <option value="all">All categories</option>
+          <option value="accessories">Accessories</option>
+          <option value="workspace">Workspace</option>
+        </select>
+      </section>
+
+      <section id="products" class="products" aria-label="Products"></section>
+
+      <section class="cart" aria-label="Shopping cart">
+        <strong>Cart items: <span id="cart-count">0</span></strong>
+        <p>Total: $<span id="cart-total">0</span></p>
+        <button id="checkout-link" type="button">Checkout</button>
+      </section>
+
+      <section id="checkout" class="checkout" aria-label="Checkout form">
+        <h2>Checkout</h2>
+        <form id="checkout-form">
+          <label>
+            Full name
+            <input name="name" required aria-label="Full name">
+          </label>
+          <label>
+            Email
+            <input name="email" type="email" required aria-label="Email">
+          </label>
+          <button type="submit">Place order</button>
+        </form>
+      </section>
+
+      <p id="order-status" role="status"></p>
+    </main>
+
+    <script>
+      const products = [
+        { id: 1, name: 'Mechanical Keyboard', category: 'accessories', price: 120 },
+        { id: 2, name: 'USB-C Hub', category: 'accessories', price: 45 },
+        { id: 3, name: 'Laptop Stand', category: 'workspace', price: 70 },
+      ];
+
+      const cart = [];
+      const productList = document.querySelector('#products');
+      const searchInput = document.querySelector('#search');
+      const categorySelect = document.querySelector('#category');
+      const cartCount = document.querySelector('#cart-count');
+      const cartTotal = document.querySelector('#cart-total');
+      const checkout = document.querySelector('#checkout');
+      const orderStatus = document.querySelector('#order-status');
+
+      function renderProducts() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const category = categorySelect.value;
+        const visibleProducts = products.filter((product) => {
+          const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+          const matchesCategory = category === 'all' || product.category === category;
+          return matchesSearch && matchesCategory;
+        });
+
+        productList.innerHTML = visibleProducts
+          .map((product) => `
+            <article data-testid="product-card" data-product-id="${product.id}">
+              <h2>${product.name}</h2>
+              <p>${product.category}</p>
+              <p>$${product.price}</p>
+              <button type="button" data-add-product="${product.id}">Add to cart</button>
+            </article>
+          `)
+          .join('');
+      }
+
+      function renderCart() {
+        cartCount.textContent = String(cart.length);
+        cartTotal.textContent = String(cart.reduce((total, product) => total + product.price, 0));
+      }
+
+      productList.addEventListener('click', (event) => {
+        const productId = Number(event.target.dataset.addProduct);
+        const product = products.find((item) => item.id === productId);
+
+        if (product) {
+          cart.push(product);
+          renderCart();
+        }
+      });
+
+      document.querySelector('#checkout-link').addEventListener('click', () => {
+        checkout.classList.add('visible');
+        checkout.scrollIntoView();
+      });
+
+      document.querySelector('#checkout-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        orderStatus.textContent = `Order confirmed for ${form.get('name')}`;
+      });
+
+      searchInput.addEventListener('input', renderProducts);
+      categorySelect.addEventListener('change', renderProducts);
+      renderProducts();
+    </script>
+  </body>
+</html>
